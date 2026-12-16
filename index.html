@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>活動總管小精靈｜社團與系學會活動籌備 AI 助手</title>
+    <meta name="description" content="服務大專院校社團與系學會幹部的 AI 活動籌備規劃助手，支援缺漏條件追問、規章檢索、時程推算、預算試算與風險預警。" />
+    <meta property="og:title" content="活動總管小精靈｜社團與系學會活動籌備 AI 助手" />
+    <meta property="og:description" content="服務大專院校社團與系學會幹部的 AI 活動籌備規劃助手，支援缺漏條件追問、規章檢索、時程推算、預算試算與風險預警。" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="brand-group">
+            <div class="brand-avatar" aria-hidden="true">
+              <svg viewBox="0 0 48 48" width="38" height="38" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M24 10V5" stroke="#1F2937" stroke-width="2" stroke-linecap="round"/>
+                <path d="M24 6C24 3 28 2 31 3.5C29.5 6.5 26.5 7.5 24 6Z" fill="#2BAE85" stroke="#1F2937" stroke-width="1.6" stroke-linejoin="round"/>
+                <path d="M24 7C23 4.5 19.5 3.5 17 5C18.5 7.5 21.5 8.5 24 7Z" fill="#7CE0BE" stroke="#1F2937" stroke-width="1.6" stroke-linejoin="round"/>
+                <circle cx="24" cy="27" r="14" fill="#FFFFFF" stroke="#1F2937" stroke-width="2"/>
+                <path d="M12 24C12 17 17.4 13 24 13C30.6 13 36 17 36 24" fill="#E8F7F2"/>
+                <circle cx="19" cy="26" r="1.8" fill="#1F2937"/>
+                <circle cx="29" cy="26" r="1.8" fill="#1F2937"/>
+                <ellipse cx="15.5" cy="29" rx="2.2" ry="1.2" fill="#F8B4B4"/>
+                <ellipse cx="32.5" cy="29" rx="2.2" ry="1.2" fill="#F8B4B4"/>
+                <path d="M20.5 30.5C22 32.5 26 32.5 27.5 30.5" stroke="#1F2937" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="brand-text">
+              <h1 class="brand-title">活動總管小精靈</h1>
+              <p id="topbarContext" class="brand-subtitle">社團籌備工作台 · 總覽與對話</p>
+            </div>
+          </div>
+          <div class="topbar-actions">
+            <button type="button" id="resetBtn" class="btn btn-secondary btn-sm">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                <path d="M3 3v5h5"/>
+              </svg>
+              <span>重新開始</span>
+            </button>
+            <button type="button" id="exportBtn" class="btn btn-primary btn-sm" disabled>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>匯出計畫表（.doc）</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div class="app-body">
+        <aside class="app-sidebar" aria-label="工作區導覽與小精靈狀態">
+          <section class="card sprite-sidebar-card">
+            <div class="sprite-stage-row">
+              <button type="button" id="spriteStage" class="sprite-stage sprite-interactive-btn" aria-live="polite" aria-label="點一點與活動總管小精靈互動" title="點點小精靈互動一下！"></button>
+              <div class="sprite-meta">
+                <div id="spriteStateBadge" class="state-indicator state-welcome">
+                  <span id="spriteStateLabel">待機引導中</span>
+                </div>
+                <p id="spriteHeadline" class="sprite-headline">嗨！今天想籌備什麼社團活動呢？</p>
+              </div>
+            </div>
+            <div id="spriteBubble" class="speech-bubble">
+              輸入活動想法，例如日期、校內或校外、人數與預算，我會立刻幫你對照課指組規章並排出完整籌備進度。
+            </div>
+            <div class="sprite-interact-bar">
+              <button type="button" id="drawFortuneBtn" class="sprite-mini-btn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/>
+                  <path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/>
+                </svg>
+                <span>抽今日打氣籤</span>
+              </button>
+              <button type="button" id="soundToggleBtn" class="sprite-mini-btn" aria-pressed="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                </svg>
+                <span id="soundToggleLabel">音效：開</span>
+              </button>
+            </div>
+            <div id="fortuneCard" class="fortune-card hidden" aria-live="polite">
+              <div class="fortune-head">
+                <span id="fortuneRank" class="fortune-rank">活動大吉</span>
+                <span id="fortuneCheerTarget" class="fortune-target">致 全體幹部</span>
+              </div>
+              <p id="fortuneText" class="fortune-text"></p>
+              <p id="fortuneTip" class="fortune-tip"></p>
+            </div>
+          </section>
+
+          <nav class="card sidebar-nav-card" aria-label="功能分頁切換">
+            <div class="sidebar-nav-label">工作區分頁</div>
+            <div class="sidebar-nav-list" role="tablist" aria-orientation="vertical">
+              <button type="button" class="nav-page-btn active" role="tab" aria-selected="true" data-page-target="overview">
+                <span class="nav-page-main">
+                  <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="7" height="9" rx="1"/>
+                    <rect x="14" y="3" width="7" height="5" rx="1"/>
+                    <rect x="14" y="12" width="7" height="9" rx="1"/>
+                    <rect x="3" y="16" width="7" height="5" rx="1"/>
+                  </svg>
+                  <span>總覽與對話</span>
+                </span>
+                <span id="navMetaOverview" class="nav-page-meta tabular">待機中</span>
+              </button>
+              <button type="button" class="nav-page-btn" role="tab" aria-selected="false" data-page-target="tasks">
+                <span class="nav-page-main">
+                  <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <polyline points="16 11 18 13 22 9"/>
+                  </svg>
+                  <span>待辦與人員分工</span>
+                </span>
+                <span id="navMetaTasks" class="nav-page-meta tabular">—</span>
+              </button>
+              <button type="button" class="nav-page-btn" role="tab" aria-selected="false" data-page-target="calendar">
+                <span class="nav-page-main">
+                  <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="18" rx="2"/>
+                    <line x1="16" y1="2" x2="16" y2="6"/>
+                    <line x1="8" y1="2" x2="8" y2="6"/>
+                    <line x1="3" y1="10" x2="21" y2="10"/>
+                  </svg>
+                  <span>籌備日曆</span>
+                </span>
+                <span id="navMetaCalendar" class="nav-page-meta tabular">本月</span>
+              </button>
+              <button type="button" class="nav-page-btn" role="tab" aria-selected="false" data-page-target="budget">
+                <span class="nav-page-main">
+                  <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="12" y1="2" x2="12" y2="22"/>
+                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                  </svg>
+                  <span>預算試算表</span>
+                </span>
+                <span id="navMetaBudget" class="nav-page-meta tabular">—</span>
+              </button>
+              <button type="button" class="nav-page-btn" role="tab" aria-selected="false" data-page-target="forms">
+                <span class="nav-page-main">
+                  <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="12" y1="18" x2="12" y2="12"/>
+                    <polyline points="9 15 12 18 15 15"/>
+                  </svg>
+                  <span>官方表單下載</span>
+                </span>
+                <span id="navMetaForms" class="nav-page-meta tabular">9 份</span>
+              </button>
+              <button type="button" class="nav-page-btn" role="tab" aria-selected="false" data-page-target="trace">
+                <span class="nav-page-main">
+                  <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"/>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                  </svg>
+                  <span>規章與 AI 依據</span>
+                </span>
+                <span id="navMetaTrace" class="nav-page-meta tabular">—</span>
+              </button>
+            </div>
+          </nav>
+
+          <section id="sidebarEventSummary" class="card sidebar-event-card hidden">
+            <div class="sidebar-nav-label">目前規劃活動</div>
+            <div id="sidebarEventTitle" class="sidebar-event-title"></div>
+            <div id="sidebarEventMeta" class="sidebar-event-meta tabular"></div>
+          </section>
+        </aside>
+
+        <main class="workspace-main">
+          <section class="workspace-page" data-page="overview" aria-label="總覽與對話">
+            <div class="overview-split">
+              <div class="overview-input-col">
+                <section class="card examples-card">
+                  <div class="section-mini-header">
+                    <h2 class="section-mini-title">一鍵測試範例</h2>
+                    <span class="section-mini-hint">點擊快速帶入情境</span>
+                  </div>
+                  <div class="example-list">
+                    <button type="button" class="example-btn" data-example="下個月辦一場 30 人的迎新活動">
+                      <span class="example-label">下個月辦一場 30 人的迎新活動（資訊不足範例）</span>
+                      <span class="example-arrow" aria-hidden="true">→</span>
+                    </button>
+                    <button type="button" class="example-btn" data-example="2027-01-10 校內迎新 30 人 預算 6000 元">
+                      <span class="example-label">2027-01-10 校內迎新 30 人 預算 6000 元</span>
+                      <span class="example-arrow" aria-hidden="true">→</span>
+                    </button>
+                    <button type="button" class="example-btn" data-example="2027-03-20 校外兩天一夜社遊 40 人 預算 25000 元">
+                      <span class="example-label">2027-03-20 校外兩天一夜社遊 40 人 預算 25000 元</span>
+                      <span class="example-arrow" aria-hidden="true">→</span>
+                    </button>
+                  </div>
+                </section>
+
+                <section id="missingPanel" class="card missing-card hidden" aria-live="polite">
+                  <div class="section-mini-header">
+                    <h2 class="section-mini-title">缺漏條件補齊</h2>
+                    <span id="missingCountText" class="missing-count-text">需補齊 3 項條件</span>
+                  </div>
+                  <p id="missingPromptText" class="missing-prompt-text"></p>
+                  <form id="missingForm" class="missing-form">
+                    <div class="form-grid">
+                      <div class="form-field" data-field-wrap="eventType">
+                        <label for="fieldEventType" class="field-label">
+                          <span>活動類型</span>
+                          <span id="statusEventType" class="field-status"></span>
+                        </label>
+                        <select id="fieldEventType" name="eventType" class="field-input" required>
+                          <option value="">請選擇活動類型</option>
+                          <option value="迎新">迎新</option>
+                          <option value="茶會">茶會</option>
+                          <option value="社博擺攤">社博擺攤</option>
+                          <option value="講座">講座</option>
+                          <option value="成發">成發（成果發表）</option>
+                          <option value="旅遊">校外旅遊／社遊</option>
+                          <option value="競賽">競賽</option>
+                          <option value="研習">研習／幹訓</option>
+                          <option value="送舊">送舊</option>
+                        </select>
+                      </div>
+
+                      <div class="form-field" data-field-wrap="date">
+                        <label for="fieldDate" class="field-label">
+                          <span>活動日期</span>
+                          <span id="statusDate" class="field-status"></span>
+                        </label>
+                        <input type="date" id="fieldDate" name="date" class="field-input" required />
+                      </div>
+
+                      <div class="form-field" data-field-wrap="venueScope">
+                        <label for="fieldVenue" class="field-label">
+                          <span>活動場域</span>
+                          <span id="statusVenue" class="field-status"></span>
+                        </label>
+                        <select id="fieldVenue" name="venueScope" class="field-input" required>
+                          <option value="">請選擇場域類型</option>
+                          <option value="校內">校內（活動中心／音樂廳／教室）</option>
+                          <option value="校外">校外（一日或過夜行程）</option>
+                          <option value="校際">校際（跨校聯合活動）</option>
+                          <option value="線上">線上活動</option>
+                        </select>
+                      </div>
+
+                      <div class="form-field" data-field-wrap="headcount">
+                        <label for="fieldHeadcount" class="field-label">
+                          <span>預計人數（人）</span>
+                          <span id="statusHeadcount" class="field-status"></span>
+                        </label>
+                        <input type="number" id="fieldHeadcount" name="headcount" min="1" max="5000" placeholder="例如 30" class="field-input" required />
+                      </div>
+
+                      <div class="form-field inline-span-2" data-field-wrap="budget">
+                        <label for="fieldBudget" class="field-label">
+                          <span>總預算（元）</span>
+                          <span id="statusBudget" class="field-status"></span>
+                        </label>
+                        <input type="number" id="fieldBudget" name="budget" min="0" step="100" placeholder="例如 6000（若尚未編列可填 0）" class="field-input" required />
+                      </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full">
+                      補齊條件並開始規劃
+                    </button>
+                  </form>
+                </section>
+
+                <section class="card chat-card">
+                  <div class="section-mini-header">
+                    <h2 class="section-mini-title">需求對話紀錄</h2>
+                    <span id="turnCounter" class="section-mini-hint tabular">0 則紀錄</span>
+                  </div>
+                  <div id="chatLog" class="chat-log">
+                    <div class="chat-empty">尚未輸入活動需求，可從上方選擇範例或於下方輸入文字。</div>
+                  </div>
+                  <form id="promptForm" class="prompt-form">
+                    <label for="promptInput" class="sr-only">輸入活動籌備需求</label>
+                    <textarea id="promptInput" class="prompt-input" rows="2" placeholder="輸入活動想法，例如：2027-04-18 校內幹部訓練 25 人 預算 5000 元"></textarea>
+                    <div class="prompt-actions">
+                      <span class="prompt-hint">Enter 送出 · Shift + Enter 換行</span>
+                      <button type="submit" id="sendBtn" class="btn btn-primary">送出</button>
+                    </div>
+                  </form>
+                </section>
+              </div>
+
+              <div class="overview-output-col">
+                <div id="welcomeView" class="card empty-canvas">
+                  <div class="empty-canvas-head">
+                    <h2 class="empty-canvas-title">將社團活動想法轉為分頁管理的籌備工作台</h2>
+                    <p class="empty-canvas-desc">
+                      輸入活動條件後，系統將自動檢核課指組規章並產出籌備計畫，你可以透過左側分頁快速切換待辦分工、預算試算、官方文件下載與規章依據。
+                    </p>
+                  </div>
+                  <div class="workflow-overview-grid">
+                    <div class="overview-cell">
+                      <div class="overview-kicker">步驟一 · 條件檢核與追問</div>
+                      <h3 class="overview-title">自動識別缺漏並補齊</h3>
+                      <p class="overview-copy">若缺少活動日期、校內外場域、人數或預算，立即切換為追問模式提供快速表單補齊。</p>
+                    </div>
+                    <div class="overview-cell">
+                      <div class="overview-kicker">步驟二 · 分工與時程管理</div>
+                      <h3 class="overview-title">支援人員指派與進度追蹤</h3>
+                      <p class="overview-copy">可建立社團幹部或成員名單，為每項待辦任務指定負責人並篩選檢視個人工作量。</p>
+                    </div>
+                    <div class="overview-cell">
+                      <div class="overview-kicker">步驟三 · 預算試算與編修</div>
+                      <h3 class="overview-title">彈性增修科目與佔比</h3>
+                      <p class="overview-copy">自動估算人均費用並提供即席編修、依比例對齊總預算與一鍵套用更新功能。</p>
+                    </div>
+                    <div class="overview-cell">
+                      <div class="overview-kicker">步驟四 · 官方 PDF 比對</div>
+                      <h3 class="overview-title">9 份課指組文件智慧篩選</h3>
+                      <p class="overview-copy">依活動條件標註必附或免附文件，提供線上預覽、直接下載與 Word 文件（.doc）一鍵匯出。</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="workingView" class="card working-canvas hidden" aria-live="polite">
+                  <div class="working-header">
+                    <h2 class="working-title">小精靈正在查閱規章並推算時程與預算</h2>
+                    <p id="workingStatusText" class="working-subtitle">正在執行 rag_regulations 檢索課指組條文...</p>
+                  </div>
+                  <div class="working-bars">
+                    <div class="working-row">
+                      <span class="working-tool-name">rag_regulations</span>
+                      <span id="workStep1" class="working-state">執行中</span>
+                    </div>
+                    <div class="working-row">
+                      <span class="working-tool-name">date_calculator</span>
+                      <span id="workStep2" class="working-state">等待中</span>
+                    </div>
+                    <div class="working-row">
+                      <span class="working-tool-name">budget_estimator</span>
+                      <span id="workStep3" class="working-state">等待中</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="resultsView" class="results-stack hidden">
+                  <section class="card summary-banner">
+                    <div class="summary-top">
+                      <div>
+                        <div id="planSourceMeta" class="summary-kicker"></div>
+                        <h2 id="planTitle" class="summary-title"></h2>
+                      </div>
+                      <div id="planCountdownBadge" class="countdown-box"></div>
+                    </div>
+                    <dl class="summary-metrics">
+                      <div class="metric-item">
+                        <dt>活動日期</dt>
+                        <dd id="metricDate" class="tabular"></dd>
+                      </div>
+                      <div class="metric-item">
+                        <dt>活動場域</dt>
+                        <dd id="metricVenue"></dd>
+                      </div>
+                      <div class="metric-item">
+                        <dt>預計人數</dt>
+                        <dd id="metricHeadcount" class="tabular"></dd>
+                      </div>
+                      <div class="metric-item">
+                        <dt>總預算</dt>
+                        <dd id="metricBudget" class="tabular"></dd>
+                      </div>
+                    </dl>
+                  </section>
+
+                  <section class="hub-grid" aria-label="工作區快速切換">
+                    <button type="button" class="hub-card" data-jump-page="tasks">
+                      <div class="hub-card-kicker">待辦與人員分工</div>
+                      <div id="hubTasksStat" class="hub-card-value tabular">0 / 0 項</div>
+                      <div id="hubTasksSub" class="hub-card-sub">點擊前往指派負責人與檢視時程 →</div>
+                    </button>
+                    <button type="button" class="hub-card" data-jump-page="budget">
+                      <div class="hub-card-kicker">預算分配試算</div>
+                      <div id="hubBudgetStat" class="hub-card-value tabular">NT$ 0</div>
+                      <div id="hubBudgetSub" class="hub-card-sub">點擊調整科目金額與比例 →</div>
+                    </button>
+                    <button type="button" class="hub-card" data-jump-page="forms">
+                      <div class="hub-card-kicker">課指組官方表單</div>
+                      <div id="hubFormsStat" class="hub-card-value tabular">建議 0 份</div>
+                      <div class="hub-card-sub">點擊預覽與下載正式 PDF →</div>
+                    </button>
+                    <button type="button" class="hub-card" data-jump-page="trace">
+                      <div class="hub-card-kicker">規章與 AI 依據</div>
+                      <div id="hubTraceStat" class="hub-card-value tabular">3 項工具</div>
+                      <div class="hub-card-sub">點擊查看思考拆解與規章條文 →</div>
+                    </button>
+                  </section>
+
+                  <section id="section-budget-risk" class="card risk-section">
+                    <div class="card-header">
+                      <div>
+                        <h2 class="card-title">風險預警提醒</h2>
+                        <p class="card-subtitle">依活動性質、補助辦法與距離活動剩餘工作天數自動偵測</p>
+                      </div>
+                      <span id="riskSummaryCount" class="header-count tabular"></span>
+                    </div>
+                    <div id="riskList" class="risk-list"></div>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="workspace-page hidden" data-page="tasks" aria-label="待辦與人員分工">
+            <div id="tasksEmptyState" class="card page-empty-card">
+              <h2 class="page-empty-title">尚未產生待辦任務清單</h2>
+              <p class="page-empty-desc">請先在「總覽與對話」輸入活動條件並完成規劃，即可在此設定幹部名單與指派各項任務負責人。</p>
+              <button type="button" class="btn btn-primary" data-jump-page="overview">前往輸入活動需求</button>
+            </div>
+
+            <div id="tasksWorkspace" class="page-stack hidden">
+              <section class="card team-roster-card">
+                <div class="card-header tasks-header">
+                  <div>
+                    <h2 class="card-title">團隊成員與任務分工總覽</h2>
+                    <p class="card-subtitle">先建立或調整負責人員名單，即可在下方待辦列直接指派任務，點擊成員可篩選個人待辦</p>
+                  </div>
+                  <div class="roster-toolbar">
+                    <button type="button" id="autoAssignTasksBtn" class="btn btn-secondary btn-sm">自動建議分工</button>
+                    <button type="button" id="resetTeamRosterBtn" class="btn btn-secondary btn-sm">恢復預設職位</button>
+                  </div>
+                </div>
+                <form id="addMemberForm" class="add-member-form">
+                  <label for="newMemberInput" class="sr-only">新增人員名稱或組別</label>
+                  <input type="text" id="newMemberInput" class="field-input" placeholder="輸入人員姓名或組別（例如：王小明、美宣組）" maxlength="24" required />
+                  <button type="submit" class="btn btn-primary btn-sm">＋ 新增人員</button>
+                </form>
+                <div id="teamRosterGrid" class="roster-filter-grid" aria-live="polite"></div>
+              </section>
+
+              <section id="section-tasks" class="card">
+                <div class="card-header tasks-header">
+                  <div>
+                    <h2 class="card-title">待辦清單與時程表</h2>
+                    <p class="card-subtitle">每列皆可直接切換「負責人」，所有變更會即時反映於上方統計與匯出文件</p>
+                  </div>
+                  <div class="tasks-toolbar">
+                    <span id="taskProgressText" class="progress-text tabular">已完成 0 / 0 項</span>
+                    <div class="filter-group" role="tablist" aria-label="待辦項目來源篩選">
+                      <button type="button" class="filter-btn active" data-filter="all">全部</button>
+                      <button type="button" class="filter-btn" data-filter="regulation">規章明文規定</button>
+                      <button type="button" class="filter-btn" data-filter="suggestion">系統推估建議</button>
+                      <button type="button" class="filter-btn" data-filter="custom">幹部自訂</button>
+                      <button type="button" class="filter-btn" data-filter="pending">未完成</button>
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-sm" data-jump-page="calendar">日曆檢視</button>
+                    <button type="button" id="toggleAddTaskBtn" class="btn btn-secondary btn-sm">＋ 新增任務</button>
+                  </div>
+                </div>
+                <div class="progress-track" aria-hidden="true">
+                  <div id="taskProgressFill" class="progress-fill"></div>
+                </div>
+                <form id="addTaskForm" class="inline-editor-panel hidden">
+                  <div class="inline-editor-grid">
+                    <div class="form-field inline-span-2">
+                      <label for="newTaskTitle" class="field-label">任務標題</label>
+                      <input type="text" id="newTaskTitle" class="field-input" placeholder="例如：確認主持人講稿與器材測試表" required />
+                    </div>
+                    <div class="form-field">
+                      <label for="newTaskDate" class="field-label">截止日期</label>
+                      <input type="date" id="newTaskDate" class="field-input" required />
+                    </div>
+                    <div class="form-field">
+                      <label for="newTaskAssignee" class="field-label">指派負責人</label>
+                      <select id="newTaskAssignee" class="field-input">
+                        <option value="">未指派</option>
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label for="newTaskSource" class="field-label">來源分類</label>
+                      <select id="newTaskSource" class="field-input">
+                        <option value="custom">幹部自訂</option>
+                        <option value="suggestion">系統推估建議</option>
+                        <option value="regulation">規章明文規定</option>
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label for="newTaskDep" class="field-label">前置依賴</label>
+                      <input type="text" id="newTaskDep" class="field-input" placeholder="例如：須完成活動流程定案" />
+                    </div>
+                    <div class="form-field inline-span-2">
+                      <label for="newTaskNote" class="field-label">補充說明</label>
+                      <input type="text" id="newTaskNote" class="field-input" placeholder="選填：執行細節或注意事項" />
+                    </div>
+                  </div>
+                  <div class="inline-editor-actions">
+                    <button type="button" id="cancelAddTaskBtn" class="btn btn-secondary btn-sm">取消</button>
+                    <button type="submit" class="btn btn-primary btn-sm">加入待辦清單</button>
+                  </div>
+                </form>
+                <div id="taskList" class="task-list"></div>
+              </section>
+            </div>
+          </section>
+
+          <section class="workspace-page hidden" data-page="calendar" aria-label="籌備日曆">
+            <div id="calendarNoPlanBanner" class="card calendar-notice-card">
+              <div class="calendar-notice-body">
+                <h2 class="calendar-notice-title">目前尚未建立活動規劃</h2>
+                <p class="calendar-notice-desc">現在可以先瀏覽月曆；前往「總覽與對話」輸入活動條件後，系統會自動把活動日與各項課指組申請截止日標記在日曆上。</p>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" data-jump-page="overview">前往建立活動</button>
+            </div>
+
+            <div class="calendar-layout">
+              <section class="card calendar-board-card">
+                <div class="calendar-toolbar">
+                  <div class="calendar-month-nav">
+                    <button type="button" id="calendarPrevMonthBtn" class="btn btn-secondary btn-sm" aria-label="上個月">‹</button>
+                    <h2 id="calendarMonthTitle" class="calendar-month-title tabular">2026 年 12 月</h2>
+                    <button type="button" id="calendarNextMonthBtn" class="btn btn-secondary btn-sm" aria-label="下個月">›</button>
+                  </div>
+                  <div class="calendar-controls">
+                    <label for="calendarAssigneeFilter" class="sr-only">篩選負責人</label>
+                    <select id="calendarAssigneeFilter" class="field-input calendar-select">
+                      <option value="all">全部人員</option>
+                    </select>
+                    <button type="button" id="calendarTodayBtn" class="btn btn-secondary btn-sm">回到本月</button>
+                    <button type="button" id="calendarJumpEventBtn" class="btn btn-secondary btn-sm hidden">跳至活動月</button>
+                  </div>
+                </div>
+
+                <div class="calendar-legend" aria-label="日曆圖例">
+                  <span class="legend-item"><span class="legend-swatch is-event"></span>活動日</span>
+                  <span class="legend-item"><span class="legend-swatch is-regulation"></span>規章截止</span>
+                  <span class="legend-item"><span class="legend-swatch is-suggestion"></span>系統建議</span>
+                  <span class="legend-item"><span class="legend-swatch is-custom"></span>幹部自訂</span>
+                </div>
+
+                <div class="calendar-weekdays" aria-hidden="true">
+                  <div class="calendar-weekday">日</div>
+                  <div class="calendar-weekday">一</div>
+                  <div class="calendar-weekday">二</div>
+                  <div class="calendar-weekday">三</div>
+                  <div class="calendar-weekday">四</div>
+                  <div class="calendar-weekday">五</div>
+                  <div class="calendar-weekday">六</div>
+                </div>
+                <div id="calendarDaysGrid" class="calendar-days-grid" role="grid" aria-label="籌備月份日曆"></div>
+              </section>
+
+              <aside class="card calendar-detail-card" aria-live="polite">
+                <div class="calendar-detail-head">
+                  <div>
+                    <div class="calendar-detail-kicker">當日籌備明細</div>
+                    <h3 id="calendarSelectedDateTitle" class="calendar-detail-title tabular"></h3>
+                  </div>
+                  <div id="calendarSelectedBadges" class="calendar-detail-badges"></div>
+                </div>
+
+                <div id="calendarDayTasksList" class="calendar-day-tasks"></div>
+
+                <form id="calendarQuickAddForm" class="calendar-quick-add hidden">
+                  <div class="calendar-quick-title">在此日快速新增任務</div>
+                  <div class="calendar-quick-fields">
+                    <label for="calendarQuickTaskTitle" class="sr-only">任務內容</label>
+                    <input type="text" id="calendarQuickTaskTitle" class="field-input" placeholder="輸入待辦事項名稱" required />
+                    <label for="calendarQuickTaskAssignee" class="sr-only">指派負責人</label>
+                    <select id="calendarQuickTaskAssignee" class="field-input">
+                      <option value="">未指派</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary btn-sm btn-full">加入此日待辦</button>
+                  </div>
+                </form>
+              </aside>
+            </div>
+          </section>
+
+          <section class="workspace-page hidden" data-page="budget" aria-label="預算試算表">
+            <div id="budgetEmptyState" class="card page-empty-card">
+              <h2 class="page-empty-title">尚未產生預算試算表</h2>
+              <p class="page-empty-desc">請先在「總覽與對話」輸入活動預算與人數，系統將產生各科目配置並開放自由調整。</p>
+              <button type="button" class="btn btn-primary" data-jump-page="overview">前往輸入活動需求</button>
+            </div>
+
+            <div id="budgetWorkspace" class="page-stack hidden">
+              <section id="section-budget" class="card">
+                <div class="card-header tasks-header">
+                  <div>
+                    <h2 class="card-title">預算分配試算表</h2>
+                    <p id="budgetBasisText" class="card-subtitle"></p>
+                  </div>
+                  <div class="budget-header-right">
+                    <div class="budget-per-person">
+                      <span class="per-person-label">人均預估</span>
+                      <strong id="budgetPerPersonValue" class="per-person-value tabular"></strong>
+                    </div>
+                    <button type="button" id="toggleBudgetEditBtn" class="btn btn-secondary btn-sm">編輯預算</button>
+                  </div>
+                </div>
+                <div id="budgetEditToolbar" class="budget-edit-toolbar hidden">
+                  <div class="budget-diff-wrap">
+                    <span id="budgetDiffStatus" class="budget-diff-status tabular"></span>
+                    <button type="button" id="syncTotalBudgetBtn" class="text-action-btn hidden">套用為活動總預算</button>
+                  </div>
+                  <div class="budget-edit-actions">
+                    <button type="button" id="addBudgetRowBtn" class="btn btn-secondary btn-sm">＋ 新增科目</button>
+                    <button type="button" id="rescaleBudgetBtn" class="btn btn-secondary btn-sm">依比例對齊總預算</button>
+                    <button type="button" id="resetBudgetBtn" class="btn btn-secondary btn-sm">恢復建議比例</button>
+                  </div>
+                </div>
+                <div class="table-wrap">
+                  <table class="budget-table">
+                    <thead>
+                      <tr>
+                        <th>預算科目</th>
+                        <th>分配說明</th>
+                        <th class="num-col">佔比</th>
+                        <th class="num-col">預估金額</th>
+                        <th id="budgetActionTh" class="action-col hidden">操作</th>
+                      </tr>
+                    </thead>
+                    <tbody id="budgetTableBody"></tbody>
+                    <tfoot>
+                      <tr>
+                        <td colspan="2">合計目前配置</td>
+                        <td id="budgetPercentTotalCell" class="num-col tabular">100%</td>
+                        <td id="budgetTotalCell" class="num-col tabular"></td>
+                        <td id="budgetActionTf" class="action-col hidden"></td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+              </section>
+            </div>
+          </section>
+
+          <section class="workspace-page hidden" data-page="forms" aria-label="官方表單下載">
+            <section id="section-forms" class="card forms-section">
+              <div class="card-header tasks-header">
+                <div>
+                  <h2 class="card-title">所需表單資料區</h2>
+                  <p id="formsSubtitle" class="card-subtitle">已匯入課指組 9 份正式繳交文件，依活動條件自動比對並提供線上預覽與 PDF 下載</p>
+                </div>
+                <div class="filter-group" role="tablist" aria-label="官方文件顯示篩選">
+                  <button type="button" class="form-filter-btn active" data-form-filter="recommended">本次建議檢附</button>
+                  <button type="button" class="form-filter-btn" data-form-filter="all">全部官方文件 (9)</button>
+                </div>
+              </div>
+              <div id="officialFormsList" class="forms-grid" aria-live="polite"></div>
+              <div id="formsReservedSlot" class="forms-reserved-slot">
+                <div class="reserved-slot-head">
+                  <div>
+                    <h3 class="reserved-slot-title">未來表單資料預留空間</h3>
+                    <p class="reserved-slot-desc">除了上方 9 份課指組官方 PDF 外，亦可先手動放入校內表單或雲端檔案連結。</p>
+                  </div>
+                  <button type="button" id="toggleCustomFormBtn" class="btn btn-secondary btn-sm">＋ 預先放入表單連結</button>
+                </div>
+                <form id="customFormAdder" class="inline-editor-panel hidden">
+                  <div class="inline-editor-grid">
+                    <div class="form-field">
+                      <label for="customFormName" class="field-label">表單名稱</label>
+                      <input type="text" id="customFormName" class="field-input" placeholder="例如：115 學年度社團器材借用單（PDF）" required />
+                    </div>
+                    <div class="form-field">
+                      <label for="customFormUrl" class="field-label">檔案網址或備註位置</label>
+                      <input type="text" id="customFormUrl" class="field-input" placeholder="例如：https://... 或 課指組網頁下載區" required />
+                    </div>
+                  </div>
+                  <div class="inline-editor-actions">
+                    <button type="button" id="cancelCustomFormBtn" class="btn btn-secondary btn-sm">取消</button>
+                    <button type="submit" class="btn btn-primary btn-sm">加入預留區</button>
+                  </div>
+                </form>
+                <div id="customFormList" class="custom-form-list"></div>
+              </div>
+            </section>
+          </section>
+
+          <section class="workspace-page hidden" data-page="trace" aria-label="規章與 AI 依據">
+            <div id="traceEmptyState" class="card page-empty-card">
+              <h2 class="page-empty-title">尚未有 AI 推論與工具檢索紀錄</h2>
+              <p class="page-empty-desc">完成一次活動規劃後，此處會完整呈現 Agent 拆解步驟與三項工具的檢索依據來源。</p>
+              <button type="button" class="btn btn-primary" data-jump-page="overview">前往輸入活動需求</button>
+            </div>
+
+            <div id="traceWorkspace" class="page-stack hidden">
+              <section id="section-reasoning" class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">1. 思考拆解過程</h2>
+                    <p class="card-subtitle">Agent 解析需求參數、檢核規章適用範圍與設定推算策略的步驟紀錄</p>
+                  </div>
+                </div>
+                <ol id="reasoningList" class="reasoning-list"></ol>
+              </section>
+
+              <section id="section-tools" class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">2. 工具呼叫紀錄</h2>
+                    <p class="card-subtitle">點擊任一工具卡片可展開輸入參數、計算過程與規章依據來源</p>
+                  </div>
+                </div>
+                <div id="toolList" class="tool-list"></div>
+              </section>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

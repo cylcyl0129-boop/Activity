@@ -1,0 +1,6 @@
+{
+  "name": "活動總管小精靈",
+  "description": "服務大專院校社團與系學會幹部的 AI 活動籌備規劃助手，支援缺漏條件追問、規章檢索、時程推算、預算試算與風險預警。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
