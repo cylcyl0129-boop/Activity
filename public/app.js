@@ -1164,7 +1164,7 @@ function buildLocalAgentResult(prompt, currentSpec, todayIso) {
       task_id: taskId,
       title,
       category,
-      due_date: formatIsoDate(dueDt),
+      due_date: formatDateIso(dueDt),
       lead_time_days: leadDays,
       day_type: 'calendar_days',
       depends_on: dependsOn,
